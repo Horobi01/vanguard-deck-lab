@@ -18,6 +18,15 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
+## Aggiornamento database: G Deck
+
+Per abilitare il salvataggio del G Deck sul database esistente, esegui come proprietario del database:
+
+1. `scripts/003_g_deck_zone.sql`, poi conferma la transazione.
+2. `scripts/004_g_deck_constraints.sql`.
+
+Esegui gli script in ordine e non nella stessa transazione: PostgreSQL rende disponibile il nuovo valore dell'enum solo dopo il commit.
+
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
 ## Learn More

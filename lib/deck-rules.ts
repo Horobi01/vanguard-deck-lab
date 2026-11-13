@@ -11,6 +11,7 @@ export type RuleCard = {
   races: string[];
   triggerType: string | null;
   imageUrl: string | null;
+  isPerfectGuard: boolean;
 };
 
 export type DeckLine = { card: RuleCard; quantity: number };
@@ -77,7 +78,7 @@ export function triggerKind(card: RuleCard): TriggerKind | null {
     : null;
 }
 
-function gradeNumber(card: RuleCard): number | null {
+export function gradeNumber(card: RuleCard): number | null {
   const match = card.grade?.match(/\d+/);
   return match ? Number(match[0]) : null;
 }
@@ -86,11 +87,11 @@ export function isGUnit(card: RuleCard): boolean {
   return card.type === "G Unit";
 }
 
-function isTrigger(card: RuleCard): boolean {
+export function isTrigger(card: RuleCard): boolean {
   return card.triggerType !== null || card.type === "Trigger Order";
 }
 
-function isUnit(card: RuleCard): boolean {
+export function isUnit(card: RuleCard): boolean {
   return card.type === "Normal Unit" || card.type === "Trigger Unit";
 }
 

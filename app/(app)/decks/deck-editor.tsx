@@ -22,6 +22,8 @@ import {
   type RideSlot,
   type RuleCard,
 } from "@/lib/deck-rules";
+import { computeDeckAnalytics } from "@/lib/deck-analytics";
+import DeckAnalyticsView from "./deck-analytics-view";
 
 type Deck = {
   id: string;
@@ -52,7 +54,7 @@ type StoredLine = {
   quantity: number;
 };
 
-type Tab = "main" | "g" | "ride";
+type Tab = "main" | "g" | "ride" | "analytics";
 
 const INITIAL_STATE: DeckActionState = {};
 const INITIAL_COMPARISON_STATE: VersionComparisonState = {};
@@ -153,6 +155,11 @@ export default function DeckEditor({
   const validation = useMemo(
     () => validateDeck({ nation: nation || null, main, gDeck, ride, restrictions }),
     [gDeck, main, nation, ride, restrictions]
+  );
+
+  const analytics = useMemo(
+    () => computeDeckAnalytics({ main, ride }),
+    [main, ride]
   );
 
   const mainById = useMemo(
@@ -381,8 +388,10 @@ export default function DeckEditor({
   }
 
   // La tab attiva della composizione è anche la destinazione di aggiunta del catalogo.
+  // La tab Analytics non cambia la destinazione: le statistiche seguono le aggiunte in tempo reale.
   function selectTab(tab: Tab) {
     setActiveTab(tab);
+    if (tab === "analytics") return;
     if (!editable || isLocked) return;
     if (tab === "ride") selectRideSlot(targetRideSlot);
     else selectAddTarget(tab);
@@ -891,9 +900,18 @@ export default function DeckEditor({
             >
               Ride Deck <span className="vdl-mono">{rideCount}/5</span>
             </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "analytics"}
+              className={activeTab === "analytics" ? "is-selected" : ""}
+              onClick={() => selectTab("analytics")}
+            >
+              Analytics
+            </button>
           </div>
 
-          {activeTab !== "ride" && (
+          {(activeTab === "main" || activeTab === "g") && (
             <div className="vdl-comp-tools">
               {activeTab === "main" ? (
                 <label className="vdl-list-select">
@@ -997,6 +1015,8 @@ export default function DeckEditor({
                 </div>
               </>
             )}
+
+            {activeTab === "analytics" && <DeckAnalyticsView analytics={analytics} />}
           </div>
 
           <ValidationPanel checks={validation.checks} status={validation.status} />

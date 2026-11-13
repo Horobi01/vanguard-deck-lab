@@ -53,6 +53,7 @@ type CardRow = {
   grade: string | null;
   trigger_type: string | null;
   image_url: string | null;
+  is_perfect_guard: boolean;
   races: string[];
 };
 
@@ -78,6 +79,7 @@ function toRuleCard(row: CardRow): RuleCard {
     races: row.races,
     triggerType: row.trigger_type,
     imageUrl: row.image_url,
+    isPerfectGuard: row.is_perfect_guard,
   };
 }
 
@@ -153,6 +155,7 @@ async function loadCards(client: PoolClient, ids: string[]) {
   const result = await client.query<CardRow>(
     `SELECT c.id, c.name, COALESCE(c.card_number, c.set_code || '-' || c.number) AS card_number,
             c.type, c.nation, c.grade, c.trigger_type, c.image_url,
+            COALESCE(c.effect LIKE '%[CONT]:Sentinel%', false) AS is_perfect_guard,
             COALESCE(
               (SELECT array_agg(cr.race ORDER BY cr.ord)
                  FROM card_race cr WHERE cr.card_id = c.id),
@@ -266,6 +269,7 @@ export async function searchDeckCards(
     const result = await client.query<CardRow>(
       `SELECT c.id, c.name, COALESCE(c.card_number, c.set_code || '-' || c.number) AS card_number,
               c.type, c.nation, c.grade, c.trigger_type, c.image_url,
+              COALESCE(c.effect LIKE '%[CONT]:Sentinel%', false) AS is_perfect_guard,
               COALESCE(
                 (SELECT array_agg(cr.race ORDER BY cr.ord)
                    FROM card_race cr WHERE cr.card_id = c.id),

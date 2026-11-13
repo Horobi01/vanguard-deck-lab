@@ -2014,3 +2014,124 @@
     gap: 6px;
   }
 }
+
+.vdl-an {
+  display: grid;
+  min-width: 0;
+}
+
+.vdl-an-picker {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-bottom: 4px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.vdl-an-picker .vdl-field {
+  min-width: 200px;
+}
+
+.vdl-an-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.vdl-an-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.vdl-an-stat span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.vdl-an-stat strong {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.vdl-an-stat small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.vdl-an-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 0 28px;
+}
+
+.vdl-an-section {
+  min-width: 0;
+  padding: 12px 0 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.vdl-an-section h3 {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.vdl-an-wide {
+  grid-column: 1 / -1;
+}
+
+.vdl-an-chart {
+  min-width: 0;
+}
+
+.vdl-an-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: left;
+}
+
+.vdl-an-table th,
+.vdl-an-table td {
+  padding: 6px 8px 6px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: baseline;
+}
+
+.vdl-an-table th {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.vdl-an-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.vdl-an-num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.vdl-an-code {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Con quattro tab nella colonna della composizione, i bottoni devono poter restringersi */
+.vdl-tabs button {
+  flex-wrap: wrap;
+  min-width: 0;
+  row-gap: 0;
+  column-gap: 6px;
+}

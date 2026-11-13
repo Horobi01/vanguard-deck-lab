@@ -37,6 +37,7 @@ type CardRow = {
   grade: string | null;
   trigger_type: string | null;
   image_url: string | null;
+  is_perfect_guard: boolean;
   races: string[];
   zone: "main" | "ride" | "g";
   ride_slot: "grade0" | "grade1" | "grade2" | "grade3" | "crest" | null;
@@ -97,6 +98,7 @@ export default async function DeckPage({
         ? client.query<CardRow>(
             `SELECT c.id, c.name, COALESCE(c.card_number, c.set_code || '-' || c.number) AS card_number,
                     c.type, c.nation, c.grade, c.trigger_type, c.image_url,
+                    COALESCE(c.effect LIKE '%[CONT]:Sentinel%', false) AS is_perfect_guard,
                     COALESCE(
                       (SELECT array_agg(cr.race ORDER BY cr.ord)
                          FROM card_race cr WHERE cr.card_id = c.id),
@@ -143,6 +145,7 @@ export default async function DeckPage({
       client.query<SearchCardRow>(
         `SELECT c.id, c.name, COALESCE(c.card_number, c.set_code || '-' || c.number) AS card_number,
                 c.type, c.nation, c.grade, c.trigger_type, c.image_url,
+                COALESCE(c.effect LIKE '%[CONT]:Sentinel%', false) AS is_perfect_guard,
                 COALESCE(
                   (SELECT array_agg(cr.race ORDER BY cr.ord)
                      FROM card_race cr WHERE cr.card_id = c.id),
@@ -194,6 +197,7 @@ export default async function DeckPage({
       grade: card.grade,
       triggerType: card.trigger_type,
       imageUrl: card.image_url,
+      isPerfectGuard: card.is_perfect_guard,
       races: card.races,
     });
 

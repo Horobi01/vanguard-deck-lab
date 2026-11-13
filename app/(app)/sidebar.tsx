@@ -10,6 +10,7 @@ import { authClient } from "@/lib/auth-client";
 const links = [
   { href: "/cards", label: "Card Database" },
   { href: "/decks", label: "I miei Deck" },
+  { href: "/analytics", label: "Deck Analytics" }
 ];
 
 export default function Sidebar({ userName }: { userName: string | null }) {

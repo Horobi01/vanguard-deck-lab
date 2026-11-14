@@ -3,8 +3,15 @@ import { withUser } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { computeDeckAnalytics } from "@/lib/deck-analytics";
 import type { DeckLine, RideSlot, RuleCard } from "@/lib/deck-rules";
+import {
+  computeTestHandStats,
+  parseTestHands,
+  type ParsedTestHand,
+  type TestHandCardInfo,
+} from "@/lib/test-hand-stats";
 import DeckAnalyticsView from "../decks/deck-analytics-view";
 import AnalyticsPicker from "./analytics-picker";
+import TestHandStatsView from "./test-hand-stats-view";
 
 export const instant = false;
 
@@ -33,6 +40,14 @@ type CardRow = {
   zone: "main" | "ride";
   ride_slot: RideSlot | null;
   quantity: number;
+};
+
+type HandCardRow = {
+  id: string;
+  name: string;
+  card_number: string;
+  grade: string | null;
+  image_url: string | null;
 };
 
 function first(value: string | string[] | undefined) {
@@ -66,6 +81,8 @@ export default async function AnalyticsPage({
         versions: [] as VersionOption[],
         selectedVersion: null,
         lines: [] as CardRow[],
+        testHands: [] as ParsedTestHand[],
+        handCards: [] as HandCardRow[],
       };
     }
 
@@ -102,12 +119,36 @@ export default async function AnalyticsPage({
         )
       : { rows: [] as CardRow[] };
 
+    const simulationResult = selectedVersion
+      ? await client.query<{ details: unknown }>(
+          `SELECT details
+             FROM simulation
+            WHERE deck_version_id = $1 AND mode = 'manual'
+            ORDER BY created_at DESC`,
+          [selectedVersion.id]
+        )
+      : { rows: [] as { details: unknown }[] };
+    const testHands = parseTestHands(simulationResult.rows.map((row) => row.details));
+    const handCardIds = [
+      ...new Set(testHands.flatMap((hand) => [...hand.initialHand, ...hand.returned])),
+    ];
+    const handCardResult = handCardIds.length
+      ? await client.query<HandCardRow>(
+          `SELECT id, name, COALESCE(card_number, set_code || '-' || number) AS card_number, grade, image_url
+             FROM card
+            WHERE id = ANY($1::uuid[])`,
+          [handCardIds]
+        )
+      : { rows: [] as HandCardRow[] };
+
     return {
       decks,
       selectedDeck,
       versions,
       selectedVersion,
       lines: cardResult.rows,
+      testHands,
+      handCards: handCardResult.rows,
     };
   });
 
@@ -130,6 +171,19 @@ export default async function AnalyticsPage({
     else if (row.ride_slot) ride[row.ride_slot] = card;
   }
   const analytics = computeDeckAnalytics({ main, ride });
+
+  const handCardInfo = new Map<string, TestHandCardInfo>(
+    data.handCards.map((row) => [
+      row.id,
+      {
+        name: row.name,
+        cardNumber: row.card_number,
+        grade: row.grade,
+        imageUrl: row.image_url,
+      },
+    ])
+  );
+  const testHandStats = computeTestHandStats(data.testHands, handCardInfo);
 
   return (
     <>
@@ -158,7 +212,10 @@ export default async function AnalyticsPage({
               <p>Questo Deck non ha ancora una versione.</p>
             </section>
           ) : (
-            <DeckAnalyticsView analytics={analytics} />
+            <>
+              <DeckAnalyticsView analytics={analytics} />
+              <TestHandStatsView stats={testHandStats} />
+            </>
           )}
         </>
       )}

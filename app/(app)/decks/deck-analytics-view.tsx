@@ -164,31 +164,6 @@ export default function DeckAnalyticsView({ analytics }: { analytics: DeckAnalyt
             <h3>Unit e Order</h3>
             <BarList entries={analytics.unitsAndOrders} />
           </section>
-
-          <section className="vdl-an-section vdl-an-wide" aria-label="Frequenza delle carte">
-            <h3>Frequenza carte</h3>
-            <table className="vdl-an-table">
-              <thead>
-                <tr>
-                  <th scope="col">Carta</th>
-                  <th scope="col" className="vdl-an-num">Copie</th>
-                  <th scope="col" className="vdl-an-num">% del Main Deck</th>
-                </tr>
-              </thead>
-              <tbody>
-                {analytics.frequency.map((line) => (
-                  <tr key={line.cardId}>
-                    <td>
-                      {line.name}
-                      <span className="vdl-an-code vdl-mono">{line.cardNumber}</span>
-                    </td>
-                    <td className="vdl-an-num vdl-mono">{line.quantity}</td>
-                    <td className="vdl-an-num vdl-mono">{formatPercent(line.percent)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
         </div>
       )}
     </div>

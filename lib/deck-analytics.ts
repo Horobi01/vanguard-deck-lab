@@ -16,14 +16,6 @@ export type DistributionEntry = {
   percent: number;
 };
 
-export type FrequencyEntry = {
-  cardId: string;
-  name: string;
-  cardNumber: string;
-  quantity: number;
-  percent: number;
-};
-
 export type DeckAnalytics = {
   mainTotal: number;
   rideTotal: number;
@@ -33,7 +25,6 @@ export type DeckAnalytics = {
   triggers: DistributionEntry[];
   triggerTotal: number;
   perfectGuards: number;
-  frequency: FrequencyEntry[];
 };
 
 const TRIGGER_ORDER: TriggerKind[] = ["critical", "draw", "front", "heal", "over"];
@@ -128,18 +119,6 @@ export function computeDeckAnalytics(input: {
     triggers.push(entry("unclassified", TRIGGER_LABELS.unclassified, triggerCounts.unclassified));
   }
 
-  const frequency = [...input.main]
-    .sort(
-      (a, b) => b.quantity - a.quantity || a.card.name.localeCompare(b.card.name)
-    )
-    .map(({ card, quantity }) => ({
-      cardId: card.id,
-      name: card.name,
-      cardNumber: card.cardNumber,
-      quantity,
-      percent: percentOf(quantity, mainTotal),
-    }));
-
   return {
     mainTotal,
     rideTotal,
@@ -149,6 +128,5 @@ export function computeDeckAnalytics(input: {
     triggers,
     triggerTotal,
     perfectGuards,
-    frequency,
   };
 }

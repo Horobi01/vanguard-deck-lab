@@ -10,11 +10,13 @@ export default function AnalyticsPicker({
   versions,
   deckId,
   versionId,
+  basePath = "/analytics",
 }: {
   decks: DeckOption[];
   versions: VersionOption[];
   deckId: string;
   versionId: string | null;
+  basePath?: string;
 }) {
   const router = useRouter();
 
@@ -26,7 +28,7 @@ export default function AnalyticsPicker({
           id="analytics-deck"
           className="vdl-input"
           value={deckId}
-          onChange={(event) => router.push(`/analytics?deck=${event.target.value}`)}
+          onChange={(event) => router.push(`${basePath}?deck=${event.target.value}`)}
         >
           {decks.map((deck) => (
             <option key={deck.id} value={deck.id}>
@@ -43,7 +45,7 @@ export default function AnalyticsPicker({
           value={versionId ?? ""}
           disabled={versions.length === 0}
           onChange={(event) =>
-            router.push(`/analytics?deck=${deckId}&version=${event.target.value}`)
+            router.push(`${basePath}?deck=${deckId}&version=${event.target.value}`)
           }
         >
           {versions.length === 0 && <option value="">Nessuna versione</option>}

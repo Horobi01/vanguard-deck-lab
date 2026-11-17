@@ -136,7 +136,8 @@ export default async function DeckPage({
       selected
         ? client.query<{ locked: boolean }>(
             `SELECT (
-               EXISTS (SELECT 1 FROM match WHERE deck_version_id = $1)
+               EXISTS (SELECT 1 FROM deck_version WHERE id = $1 AND locked_at IS NOT NULL)
+               OR EXISTS (SELECT 1 FROM match WHERE deck_version_id = $1)
                OR EXISTS (SELECT 1 FROM simulation WHERE deck_version_id = $1)
              ) AS locked`,
             [selected.id]

@@ -2311,3 +2311,412 @@ button.vdl-th-card:focus-visible .vdl-th-image {
   max-height: 320px;
   object-fit: contain;
 }
+
+.vdl-mu {
+  min-width: 0;
+}
+
+.vdl-mu-panel {
+  min-width: 0;
+  padding-top: 12px;
+}
+
+.vdl-mu-section {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+
+.vdl-mu-toolbar {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+.vdl-mu-toolbar .vdl-field {
+  min-width: 180px;
+}
+
+.vdl-mu-toolbar-end {
+  margin-left: auto;
+}
+
+.vdl-mu-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.vdl-mu-muted {
+  color: var(--muted);
+}
+
+.vdl-mu-count {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.vdl-mu-link {
+  padding: 0;
+  background: none;
+  color: var(--text);
+  border: 0;
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.vdl-mu-link:hover {
+  color: var(--accent);
+}
+
+.vdl-mu-badge {
+  margin-left: 8px;
+  padding: 1px 6px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.vdl-mu-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.vdl-mu-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Indicatori della matrice */
+
+.vdl-tone-dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  background: currentColor;
+}
+
+.vdl-tone-favorable {
+  color: #8db9a0;
+}
+
+.vdl-tone-even {
+  color: #d3b66f;
+}
+
+.vdl-tone-unfavorable {
+  color: #d78a80;
+}
+
+.vdl-tone-insufficient {
+  color: #5b616a;
+}
+
+.vdl-mu-rate {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vdl-mu-chips {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.vdl-mu-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid currentColor;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.vdl-mu-chip-won {
+  color: #8db9a0;
+}
+
+.vdl-mu-chip-lost {
+  color: #d78a80;
+}
+
+.vdl-mu-result-won {
+  color: #8db9a0;
+}
+
+.vdl-mu-result-lost {
+  color: #d78a80;
+}
+
+/* Tabelle */
+
+.vdl-mu-table-wrap {
+  overflow-x: auto;
+}
+
+.vdl-mu-table {
+  min-width: 760px;
+}
+
+.vdl-mu-table td {
+  vertical-align: top;
+}
+
+.vdl-mu-table .vdl-an-code {
+  display: block;
+  margin-left: 0;
+}
+
+.vdl-mu-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.vdl-mu-editor-row > td {
+  padding: 0;
+}
+
+.vdl-mu-editor {
+  display: grid;
+  gap: 16px;
+  padding: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+/* Elenco e scheda dei matchup */
+
+.vdl-mu-split {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  gap: 20px;
+  min-width: 0;
+}
+
+.vdl-mu-list {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+
+.vdl-mu-list ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vdl-mu-list-item {
+  display: grid;
+  width: 100%;
+  gap: 1px;
+  padding: 7px 8px;
+  background: transparent;
+  color: var(--muted);
+  border: 0;
+  border-left: 2px solid transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.vdl-mu-list-item:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.vdl-mu-list-item.is-current {
+  background: var(--surface);
+  border-left-color: var(--accent);
+  color: var(--text);
+}
+
+.vdl-mu-list-name {
+  font-size: 13px;
+}
+
+.vdl-mu-list-meta {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.vdl-mu-main {
+  min-width: 0;
+}
+
+.vdl-mu-detail {
+  display: grid;
+  gap: 16px;
+}
+
+.vdl-mu-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vdl-mu-detail-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.vdl-mu-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.vdl-mu-stat {
+  display: grid;
+  gap: 2px;
+}
+
+.vdl-mu-stat > span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.vdl-mu-stat strong {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* Form */
+
+.vdl-mu-form {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.vdl-mu-form section h3,
+.vdl-mu-danger h3,
+.vdl-mu-notes h3 {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.vdl-mu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px 16px;
+}
+
+.vdl-mu-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.vdl-mu-danger {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.vdl-mu-danger-btn {
+  color: #d78a80;
+  border-color: #d78a80;
+}
+
+.vdl-mu-choice {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.vdl-mu-choice legend {
+  padding: 0;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.vdl-mu-radios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+.vdl-mu-radios label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+/* Note dei match */
+
+.vdl-mu-notes {
+  display: grid;
+  gap: 10px;
+}
+
+.vdl-mu-notes ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vdl-mu-note {
+  display: grid;
+  gap: 6px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.vdl-mu-note p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+/* Grafico */
+
+.vdl-mu-chart {
+  min-width: 0;
+}
+
+.vdl-mu-tooltip {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font-size: 12px;
+}
+
+@media (max-width: 800px) {
+  .vdl-mu-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -11,12 +11,14 @@ export default function AnalyticsPicker({
   deckId,
   versionId,
   basePath = "/analytics",
+  showVersion = true,
 }: {
   decks: DeckOption[];
   versions: VersionOption[];
   deckId: string;
   versionId: string | null;
   basePath?: string;
+  showVersion?: boolean;
 }) {
   const router = useRouter();
 
@@ -37,26 +39,28 @@ export default function AnalyticsPicker({
           ))}
         </select>
       </div>
-      <div className="vdl-field">
-        <label htmlFor="analytics-version">Versione</label>
-        <select
-          id="analytics-version"
-          className="vdl-input"
-          value={versionId ?? ""}
-          disabled={versions.length === 0}
-          onChange={(event) =>
-            router.push(`${basePath}?deck=${deckId}&version=${event.target.value}`)
-          }
-        >
-          {versions.length === 0 && <option value="">Nessuna versione</option>}
-          {versions.map((version) => (
-            <option key={version.id} value={version.id}>
-              v{version.version_number}
-              {version.is_active ? " · attiva" : ""}
-            </option>
-          ))}
-        </select>
-      </div>
+      {showVersion && (
+        <div className="vdl-field">
+          <label htmlFor="analytics-version">Versione</label>
+          <select
+            id="analytics-version"
+            className="vdl-input"
+            value={versionId ?? ""}
+            disabled={versions.length === 0}
+            onChange={(event) =>
+              router.push(`${basePath}?deck=${deckId}&version=${event.target.value}`)
+            }
+          >
+            {versions.length === 0 && <option value="">Nessuna versione</option>}
+            {versions.map((version) => (
+              <option key={version.id} value={version.id}>
+                v{version.version_number}
+                {version.is_active ? " · attiva" : ""}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
     </div>
   );
 }

@@ -2720,3 +2720,60 @@ button.vdl-th-card:focus-visible .vdl-th-image {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.vdl-dash-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vdl a.vdl-quiet-button {
+  display: inline-flex;
+  align-items: center;
+}
+
+.vdl-dash-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
+  gap: 0 32px;
+  align-items: start;
+}
+
+.vdl-dash-grid .vdl-an-code {
+  display: block;
+  margin-left: 0;
+}
+
+.vdl-dash-facts {
+  display: grid;
+  gap: 14px;
+}
+
+.vdl-dash-fact {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.vdl-dash-fact:last-child {
+  border-bottom: 0;
+}
+
+.vdl-dash-fact > span {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.vdl-dash-fact small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (max-width: 900px) {
+  .vdl-dash-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

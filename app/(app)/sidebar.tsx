@@ -8,6 +8,7 @@ import { faBars, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { authClient } from "@/lib/auth-client";
 
 const links = [
+  { href: "/dashboard", label: "Dashboard" },
   { href: "/cards", label: "Card Database" },
   { href: "/decks", label: "I miei Deck" },
   { href: "/analytics", label: "Deck Analytics" },

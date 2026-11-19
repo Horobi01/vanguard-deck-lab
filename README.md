@@ -10,14 +10,54 @@ Applicazione web per giocatori competitivi di **Cardfight!! Vanguard (D Standard
 - Tailwind CSS 4 e CSS dedicato (classi `vdl-*`)
 - Recharts per i grafici
 
+## Sicurezza e accesso ai dati
+
+- L'app si collega al database con il ruolo `vdl_app`, che non è proprietario delle tabelle e non ha `BYPASSRLS`: le policy Row Level Security valgono sempre.
+- Ogni transazione che tocca dati privati imposta l'utente con `set_config('app.user_id', ...)`, tramite `withUser(userId, fn)` in `db.ts`. Le tabelle delle carte si leggono senza utente con `withoutUser`.
+- Le tabelle delle carte sono di sola lettura per l'app: le carte le importa solo l'amministratore direttamente da database.
+- Le registrazioni pubbliche sono chiuse: gli utenti li crea l'amministratore dalla pagina `/admin`.
+- I deck sono privati. Possono essere condivisi solo con amici accettati, in sola lettura o con permesso di modifica. I matchup, i match e le note dei match non vengono mai condivisi.
+
+## Installazione
+
+### 1. Database
+
+1. Crea il database PostgreSQL ed esegui le migrazioni di Better Auth (tabelle `user`, `session`, `account`, `verification` e colonna `role` del plugin admin).
+2. Esegui come proprietario del database, in quest'ordine:
+   - `001_schema.sql`: tabelle, tipi, indici e trigger
+   - `002_security.sql`: ruolo `vdl_app`, privilegi e Row Level Security
+   - `003_import_cards.sql`: import di `cards.csv` con `psql`; in alternativa, per DBeaver o altri client grafici, `003a_staging_table.sql` seguito da `003b_import_cards_from_staging.sql`
+   - `004_card_restrictions.sql`: restrizioni ufficiali delle carte
+   - `005_matchup_lab.sql`: data e ora dei match (`played_at`, in UTC), archiviazione dei matchup, punti di forza e deboli, blocco persistente delle versioni (`deck_version.locked_at`)
+   - `006_lock_hardening.sql`: una versione bloccata non può essere eliminata direttamente
+   - `007_deck_modified_date.sql`: il blocco automatico di una versione non aggiorna la data di ultima modifica del deck
+3. Imposta la password del ruolo applicativo: `alter role vdl_app password '...';`
+
+L'import è ripetibile: le carte già presenti (stesso set e numero) vengono aggiornate, le nuove inserite.
+
+### 2. Applicazione
+
+```bash
+npm install
+npm run dev
+```
+
+Variabili d'ambiente principali:
+
+- `DATABASE_URL`: connessione con il ruolo `vdl_app`
+- `ADMIN_DATABASE_URL`: connessione con il ruolo proprietario, usata solo da `scripts/seed-admin.ts` per creare il primo amministratore
+- le variabili richieste dalla configurazione di Better Auth
+
+Script disponibili: `npm run dev`, `npm run build`, `npm run start`, `npm run lint`.
+
 ## Stato del progetto
 
 ### Completato
 
 **Database e dati**
-- Schema relazionale con le entità previste e vincoli che mantengono coerenti versione, deck e storico.
-- Importate 13.314 carte con tabelle separate per nation, race, set e rarity.
-- Restrizioni ufficiali delle carte in tabelle configurabili.
+- Schema relazionale con le entità previste (profili, amicizie, carte, deck, versioni, carte del deck, matchup, match, note dei match, simulazioni, condivisioni) e vincoli che mantengono coerenti versione, deck e storico.
+- Importate 13.314 carte da `cards.csv`, con tabelle separate per nation, race, set e rarity.
+- Restrizioni ufficiali delle carte in tabelle configurabili (`card_restriction`, `card_restriction_member`).
 
 **Accesso e layout**
 - Login e pagina `/admin` per creare gli utenti.
@@ -49,14 +89,20 @@ Applicazione web per giocatori competitivi di **Cardfight!! Vanguard (D Standard
 - **Match**: registrazione, modifica ed eliminazione (con conferma) di match BO1 con data e ora, versione, matchup, dado, turno, risultato, avversario ed evento; il matchup si può creare dal form inserendo solo il nome. Più note per match, modificabili ed eliminabili. Un avviso informativo compare se la versione scelta non ha ancora match e verrà bloccata.
 - **Andamento**: win rate cumulativo per l'intero deck o per un matchup, con periodo Tutto, Ultimi 30 giorni, Ultimi 90 giorni o Ultimi 20 match, e indicatori di vittorie, sconfitte e match considerati.
 
+**Dashboard** (`/dashboard`)
+- Barra riassuntiva con numero di deck, match registrati, win rate, vittorie e sconfitte, calcolati dai dati reali dei propri deck.
+- Grafico del win rate cumulativo su tutti i match di tutti i deck, con periodo Tutto, Ultimi 30 giorni, Ultimi 90 giorni o Ultimi 20 match e indicatori di vittorie, sconfitte e match considerati.
+- Deck più giocato (più match totali) e deck migliore (win rate più alto tra i deck con almeno 5 match).
+- Ultimi 8 match e ultimi 5 deck modificati.
+- Accessi rapidi: creazione di un nuovo deck e Test Hand.
+
 ### Da fare
 
 1. **Amici e condivisione** (Fase 4): ricerca utenti, richieste di amicizia, condivisione dei deck con permesso di lettura o modifica e revoca. Lo schema e le policy RLS esistono già, manca l'interfaccia.
 2. **Confronto versioni**: aggiungere le differenze di performance dei match, ora che i match si registrano.
-3. **Dashboard**: oggi ha solo il layout. Vanno aggiunte le statistiche reali (deck, match, percentuale di vittorie, deck più giocato e migliore, ultimi match, deck modificati di recente, grafici nel tempo) e gli accessi rapidi a creazione deck e Test Hand.
-4. **Impostazioni** e gestione del profilo.
-5. **Statistiche avanzate** e miglioramenti di import/export: da definire; l'import delle carte è oggi riservato all'amministratore via SQL.
-6. **Test Hand salvati**: non esiste un elenco delle singole mani né un modo per eliminarle dall'interfaccia. Un salvataggio accidentale blocca la versione nel builder. Da decidere se serve.
+3. **Impostazioni** e gestione del profilo.
+4. **Statistiche avanzate** e miglioramenti di import/export: da definire; l'import delle carte è oggi riservato all'amministratore via SQL.
+5. **Test Hand salvati**: non esiste un elenco delle singole mani né un modo per eliminarle dall'interfaccia. Un salvataggio accidentale blocca la versione nel builder. Da decidere se serve.
 
 ## Scelte di progetto
 
@@ -75,3 +121,6 @@ Applicazione web per giocatori competitivi di **Cardfight!! Vanguard (D Standard
 - Le note dei match vivono solo in `match_note`: la colonna `match.notes` non viene usata.
 - Punti di forza e deboli di un matchup (`strengths`, `weaknesses`) sono campi separati da strategia e note.
 - Il win rate cumulativo del grafico riparte da zero all'inizio del periodo selezionato e usa solo i match inclusi nel filtro.
+- Nella Dashboard il win rate cumulativo segue l'ordine cronologico dei match; a parità di data e ora decide l'identificativo.
+- La data di ultima modifica del deck (`deck.updated_at`) cambia solo con modifiche reali: carte, Ride Deck, G Deck, nome, descrizione, impostazioni, nuova versione, cambio della versione attiva e preferiti. Registrare un match, salvare un Test Hand o il blocco automatico di una versione non la modificano.
+- Per ora non esistono funzioni legate a eventi o tornei.

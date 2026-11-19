@@ -39,7 +39,7 @@ export default function TrendTab({
   matchups,
   matches,
 }: {
-  matchups: MatchupRow[];
+  matchups?: MatchupRow[];
   matches: MatchRecord[];
 }) {
   const [subject, setSubject] = useState("deck");
@@ -57,6 +57,7 @@ export default function TrendTab({
   return (
     <div className="vdl-mu-section">
       <div className="vdl-mu-toolbar">
+        {matchups && (
         <div className="vdl-field">
           <label htmlFor="trend-subject">Mostra</label>
           <select
@@ -74,6 +75,7 @@ export default function TrendTab({
             ))}
           </select>
         </div>
+        )}
         <div className="vdl-field">
           <label htmlFor="trend-period">Periodo</label>
           <select

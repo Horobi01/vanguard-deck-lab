@@ -106,7 +106,7 @@ export function matrixTone(summary: Pick<MatchSummary, "total" | "winRate">): Ma
 
 export function recentResults(matches: readonly MatchRecord[], count = 10): Outcome[] {
   return [...matches]
-    .sort((a, b) => timeOf(b) - timeOf(a))
+    .sort((a, b) => timeOf(b) - timeOf(a) || b.id.localeCompare(a.id))
     .slice(0, count)
     .map((match) => match.result);
 }
@@ -127,7 +127,7 @@ export function filterPeriod(
   if (period === "all") return [...matches];
   if (period === "last20") {
     return [...matches]
-      .sort((a, b) => timeOf(b) - timeOf(a))
+      .sort((a, b) => timeOf(b) - timeOf(a) || b.id.localeCompare(a.id))
       .slice(0, TREND_LAST_MATCHES);
   }
   const days = period === "30d" ? 30 : 90;
@@ -137,7 +137,9 @@ export function filterPeriod(
 
 // Win rate cumulativo calcolato sui soli match passati, in ordine cronologico.
 export function cumulativeSeries(matches: readonly MatchRecord[]): TrendPoint[] {
-  const ordered = [...matches].sort((a, b) => timeOf(a) - timeOf(b));
+  const ordered = [...matches].sort(
+    (a, b) => timeOf(a) - timeOf(b) || a.id.localeCompare(b.id)
+  );
   let wins = 0;
   return ordered.map((match, position) => {
     if (match.result === "won") wins += 1;

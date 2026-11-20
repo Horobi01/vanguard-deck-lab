@@ -23,6 +23,7 @@ import {
   type RuleCard,
 } from "@/lib/deck-rules";
 import { computeDeckAnalytics } from "@/lib/deck-analytics";
+import { MIN_MATCHES, formatRate, matrixTone, type MatchSummary } from "@/lib/matchup-stats";
 import DeckAnalyticsView from "./deck-analytics-view";
 
 type Deck = {
@@ -1326,8 +1327,212 @@ function VersionComparison({
           ) : (
             <p className="vdl-count">Le due versioni hanno la stessa composizione.</p>
           )}
+          <PerformanceComparison
+            performance={comparison.performance}
+            fromVersion={comparison.fromVersion}
+            toVersion={comparison.toVersion}
+          />
         </div>
       )}
     </div>
+  );
+}
+
+type PerformanceData = NonNullable<VersionComparisonState["comparison"]>["performance"];
+
+type SummaryRow = {
+  key: string;
+  label: string;
+  always?: boolean;
+  value: (summary: MatchSummary) => string;
+  rate?: (summary: MatchSummary) => number | null;
+  colored?: boolean;
+};
+
+function rateWithCount(rate: number | null, wins: number, total: number) {
+  return `${formatRate(rate)} (${wins}/${total})`;
+}
+
+const SUMMARY_ROWS: SummaryRow[] = [
+  { key: "total", label: "Match", always: true, value: (s) => String(s.total) },
+  { key: "record", label: "Vittorie / Sconfitte", value: (s) => `${s.wins} / ${s.losses}` },
+  {
+    key: "win",
+    label: "Win rate match",
+    value: (s) => rateWithCount(s.winRate, s.wins, s.total),
+    rate: (s) => s.winRate,
+    colored: true,
+  },
+  { key: "dice-record", label: "Dadi vinti / persi", value: (s) => `${s.diceWins} / ${s.diceLosses}` },
+  {
+    key: "dice",
+    label: "Win rate dadi",
+    value: (s) => rateWithCount(s.diceWinRate, s.diceWins, s.total),
+    rate: (s) => s.diceWinRate,
+  },
+  {
+    key: "first",
+    label: "Win rate da primo",
+    value: (s) => rateWithCount(s.first.winRate, s.first.wins, s.first.total),
+    rate: (s) => s.first.winRate,
+    colored: true,
+  },
+  {
+    key: "second",
+    label: "Win rate da secondo",
+    value: (s) => rateWithCount(s.second.winRate, s.second.wins, s.second.total),
+    rate: (s) => s.second.winRate,
+    colored: true,
+  },
+];
+
+// Differenza in punti percentuali (versione "A" meno versione "Da").
+function rateDelta(from: number | null, to: number | null) {
+  if (from === null || to === null) return null;
+  const diff = Math.round((to - from) * 10) / 10;
+  const text = `${diff > 0 ? "+" : diff < 0 ? "−" : ""}${Math.abs(diff).toFixed(1).replace(".", ",")} pt`;
+  return { text, sign: diff > 0 ? 1 : diff < 0 ? -1 : 0 };
+}
+
+function DeltaCell({
+  from,
+  to,
+  enabled,
+  colored,
+}: {
+  from: number | null;
+  to: number | null;
+  enabled: boolean;
+  colored: boolean;
+}) {
+  const delta = enabled ? rateDelta(from, to) : null;
+  if (!delta) return <td className="vdl-vc-delta vdl-vc-none">—</td>;
+  const tone = colored ? (delta.sign > 0 ? " is-up" : delta.sign < 0 ? " is-down" : "") : "";
+  return <td className={`vdl-vc-delta vdl-mono${tone}`}>{delta.text}</td>;
+}
+
+function MatchupCell({ summary }: { summary: MatchSummary }) {
+  if (summary.total === 0) return <span className="vdl-vc-none">Nessun match</span>;
+  if (summary.total < MIN_MATCHES) {
+    return (
+      <span className="vdl-vc-tone vdl-vc-insufficient">
+        Dati insufficienti · {summary.total} match
+      </span>
+    );
+  }
+  return (
+    <span className={`vdl-vc-tone vdl-vc-${matrixTone(summary)}`}>
+      <strong className="vdl-mono">{formatRate(summary.winRate)}</strong> · {summary.total} match
+    </span>
+  );
+}
+
+function PerformanceComparison({
+  performance,
+  fromVersion,
+  toVersion,
+}: {
+  performance: PerformanceData;
+  fromVersion: number;
+  toVersion: number;
+}) {
+  if (performance.restricted) {
+    return (
+      <section className="vdl-vc-section">
+        <h4 className="vdl-vc-title">Performance dei match</h4>
+        <p className="vdl-count">
+          Le statistiche delle performance sono disponibili esclusivamente al proprietario del deck.
+        </p>
+      </section>
+    );
+  }
+
+  const { from, to, matchups } = performance;
+  if (from.total === 0 && to.total === 0) {
+    return (
+      <section className="vdl-vc-section">
+        <h4 className="vdl-vc-title">Performance dei match</h4>
+        <p className="vdl-count">Nessun match registrato per queste due versioni.</p>
+      </section>
+    );
+  }
+
+  const fromOk = from.total >= MIN_MATCHES;
+  const toOk = to.total >= MIN_MATCHES;
+
+  return (
+    <section className="vdl-vc-section">
+      <h4 className="vdl-vc-title">Performance dei match</h4>
+      <div className="vdl-vc-scroll">
+        <table className="vdl-vc-table">
+          <thead>
+            <tr>
+              <th scope="col">Metrica</th>
+              <th scope="col">
+                v{fromVersion}
+                {!fromOk && <span className="vdl-vc-badge">Dati insufficienti</span>}
+              </th>
+              <th scope="col">
+                v{toVersion}
+                {!toOk && <span className="vdl-vc-badge">Dati insufficienti</span>}
+              </th>
+              <th scope="col">Differenza</th>
+            </tr>
+          </thead>
+          <tbody>
+            {SUMMARY_ROWS.map((row) => (
+              <tr key={row.key}>
+                <th scope="row">{row.label}</th>
+                <td className="vdl-mono">{row.always || fromOk ? row.value(from) : "—"}</td>
+                <td className="vdl-mono">{row.always || toOk ? row.value(to) : "—"}</td>
+                {row.rate ? (
+                  <DeltaCell
+                    from={row.rate(from)}
+                    to={row.rate(to)}
+                    enabled={fromOk && toOk}
+                    colored={Boolean(row.colored)}
+                  />
+                ) : (
+                  <td className="vdl-vc-delta vdl-vc-none">—</td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h4 className="vdl-vc-title">Per archetipo avversario</h4>
+      <div className="vdl-vc-scroll">
+        <table className="vdl-vc-table">
+          <thead>
+            <tr>
+              <th scope="col">Archetipo</th>
+              <th scope="col">v{fromVersion}</th>
+              <th scope="col">v{toVersion}</th>
+              <th scope="col">Differenza</th>
+            </tr>
+          </thead>
+          <tbody>
+            {matchups.map((matchup) => (
+              <tr key={matchup.matchupId}>
+                <th scope="row">{matchup.name}</th>
+                <td><MatchupCell summary={matchup.from} /></td>
+                <td><MatchupCell summary={matchup.to} /></td>
+                <DeltaCell
+                  from={matchup.from.winRate}
+                  to={matchup.to.winRate}
+                  enabled={matchup.from.total >= MIN_MATCHES && matchup.to.total >= MIN_MATCHES}
+                  colored
+                />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="vdl-count vdl-vc-note">
+        Soglia minima: {MIN_MATCHES} match per ciascuna versione. Ogni versione usa solo i propri match,
+        mai aggregati con quelli di altre versioni. Il win rate dei dadi è separato dal win rate dei match.
+      </p>
+    </section>
   );
 }

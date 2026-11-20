@@ -2777,3 +2777,95 @@ button.vdl-th-card:focus-visible .vdl-th-image {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.vdl-vc-section {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line, #2a2d33);
+}
+
+.vdl-vc-title {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted, #8b9099);
+}
+
+.vdl-vc-section .vdl-vc-title:not(:first-child) {
+  margin-top: 12px;
+}
+
+.vdl-vc-scroll {
+  overflow-x: auto;
+}
+
+.vdl-vc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.vdl-vc-table th,
+.vdl-vc-table td {
+  padding: 4px 8px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line, #2a2d33);
+  white-space: nowrap;
+}
+
+.vdl-vc-table thead th {
+  font-weight: 600;
+  color: var(--muted, #8b9099);
+}
+
+.vdl-vc-table tbody th {
+  font-weight: 500;
+  color: inherit;
+}
+
+.vdl-vc-badge {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 500;
+  color: #8b9099;
+}
+
+.vdl-vc-delta.is-up {
+  color: #8db9a0;
+}
+
+.vdl-vc-delta.is-down {
+  color: #d78a80;
+}
+
+.vdl-vc-none {
+  color: #8b9099;
+}
+
+.vdl-vc-tone strong {
+  font-weight: 600;
+}
+
+.vdl-vc-favorable {
+  color: #8db9a0;
+}
+
+.vdl-vc-even {
+  color: #d3b66f;
+}
+
+.vdl-vc-unfavorable {
+  color: #d78a80;
+}
+
+.vdl-vc-insufficient {
+  color: #8b9099;
+}
+
+.vdl-vc-note {
+  margin: 8px 0 0;
+}

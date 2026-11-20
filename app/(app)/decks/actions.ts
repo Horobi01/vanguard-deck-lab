@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import type { PoolClient } from "pg";
 import { requireUser } from "@/lib/session";
 import { validateDeck, type Restriction, type RideSlot, type RuleCard } from "@/lib/deck-rules";
+import { summarize, type MatchRecord, type MatchSummary } from "@/lib/matchup-stats";
 import { withUser, withoutUser } from "@/lib/db";
 
 export type DeckActionState = {
@@ -14,6 +15,24 @@ export type DeckActionState = {
   versionId?: string;
   savedAt?: number;
 };
+
+export type MatchupPerformanceRow = {
+  matchupId: string;
+  name: string;
+  from: MatchSummary;
+  to: MatchSummary;
+};
+
+// Le performance dei match sono visibili solo al proprietario del deck (match e matchup
+// non vengono mai condivisi). Per gli altri utenti si restituisce solo il flag "restricted".
+export type VersionPerformance =
+  | { restricted: true }
+  | {
+      restricted: false;
+      from: MatchSummary;
+      to: MatchSummary;
+      matchups: MatchupPerformanceRow[];
+    };
 
 export type VersionComparisonState = {
   error?: string;
@@ -41,6 +60,7 @@ export type VersionComparisonState = {
       triggersFrom: Record<string, number>;
       triggersTo: Record<string, number>;
     };
+    performance: VersionPerformance;
   };
 };
 
@@ -903,12 +923,92 @@ export async function compareDeckVersionsAction(
       })
       .filter((change): change is NonNullable<typeof change> => change !== null);
 
+    // Performance dei match: solo per il proprietario (match e matchup non sono mai condivisi).
+    // Ogni versione usa esclusivamente i match con il proprio deck_version_id.
+    const ownership = await client.query<{ is_owner: boolean }>(
+      "SELECT owner_id = $2 AS is_owner FROM deck WHERE id = $1",
+      [deckId, user.id]
+    );
+    let performance: VersionPerformance = { restricted: true };
+    if (ownership.rows[0]?.is_owner === true) {
+      const matchRows = await client.query<{
+        id: string;
+        deck_version_id: string;
+        matchup_id: string;
+        played_at: Date;
+        dice_result: "won" | "lost";
+        turn_order: "first" | "second";
+        result: "won" | "lost";
+        opponent_name: string | null;
+        event_name: string | null;
+      }>(
+        `SELECT m.id, m.deck_version_id, m.matchup_id, m.played_at,
+                m.dice_result::text AS dice_result, m.turn_order::text AS turn_order,
+                m.result::text AS result, m.opponent_name, m.event_name
+           FROM match m
+          WHERE m.deck_id = $1 AND m.deck_version_id = ANY($2::uuid[])`,
+        [deckId, [fromVersionId, toVersionId]]
+      );
+
+      const fromMatches: MatchRecord[] = [];
+      const toMatches: MatchRecord[] = [];
+      for (const row of matchRows.rows) {
+        const record: MatchRecord = {
+          id: row.id,
+          versionId: row.deck_version_id,
+          matchupId: row.matchup_id,
+          playedAt: new Date(row.played_at).toISOString(),
+          diceResult: row.dice_result,
+          turnOrder: row.turn_order,
+          result: row.result,
+          opponentName: row.opponent_name,
+          eventName: row.event_name,
+        };
+        (row.deck_version_id === fromVersionId ? fromMatches : toMatches).push(record);
+      }
+
+      const matchupIds = [
+        ...new Set([...fromMatches, ...toMatches].map((match) => match.matchupId)),
+      ];
+      const matchupNames = new Map<string, string>();
+      if (matchupIds.length) {
+        const matchupRows = await client.query<{ id: string; archetype_name: string }>(
+          `SELECT id, archetype_name
+             FROM matchup
+            WHERE deck_id = $1 AND id = ANY($2::uuid[])`,
+          [deckId, matchupIds]
+        );
+        for (const row of matchupRows.rows) matchupNames.set(row.id, row.archetype_name);
+      }
+
+      const matchups: MatchupPerformanceRow[] = matchupIds
+        .map((matchupId) => ({
+          matchupId,
+          name: matchupNames.get(matchupId) ?? "Archetipo sconosciuto",
+          from: summarize(fromMatches.filter((match) => match.matchupId === matchupId)),
+          to: summarize(toMatches.filter((match) => match.matchupId === matchupId)),
+        }))
+        .sort(
+          (a, b) =>
+            b.from.total + b.to.total - (a.from.total + a.to.total) ||
+            a.name.localeCompare(b.name)
+        );
+
+      performance = {
+        restricted: false,
+        from: summarize(fromMatches),
+        to: summarize(toMatches),
+        matchups,
+      };
+    }
+
     return {
       comparison: {
         fromVersion: numbers.get(fromVersionId)!,
         toVersion: numbers.get(toVersionId)!,
         changes,
         totals,
+        performance,
       },
     };
   });

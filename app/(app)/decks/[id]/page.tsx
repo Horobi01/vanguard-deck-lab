@@ -3,6 +3,8 @@ import { withUser } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import type { Restriction, RuleCard } from "@/lib/deck-rules";
 import DeckEditor from "../deck-editor";
+import type { DeckShareEntry } from "../deck-share-panel";
+import type { Person, SharePermission } from "../../friends/parts";
 
 export const instant = false;
 
@@ -46,6 +48,14 @@ type CardRow = {
 
 type SearchCardRow = Omit<CardRow, "zone" | "ride_slot" | "quantity">;
 
+type PersonRow = {
+  user_id: string;
+  username: string;
+  display_name: string | null;
+};
+
+type ShareRow = PersonRow & { id: string; permission: string };
+
 export default async function DeckPage({
   params,
   searchParams,
@@ -75,6 +85,8 @@ export default async function DeckPage({
     const deck = deckResult.rows[0];
     if (!deck) return null;
 
+    const isOwner = deck.owner_id === user.id;
+
     const [versionResult, nationsResult] = await Promise.all([
       client.query<Version>(
         `SELECT id, version_number, label, revision_notes, is_active, created_at, created_by_id
@@ -93,88 +105,113 @@ export default async function DeckPage({
       versions[0] ??
       null;
 
-    const [cardsResult, restrictionsResult, historyResult, searchResult] = await Promise.all([
-      selected
-        ? client.query<CardRow>(
-            `SELECT c.id, c.name, COALESCE(c.card_number, c.set_code || '-' || c.number) AS card_number,
-                    c.type, c.nation, c.grade, c.trigger_type, c.image_url,
-                    COALESCE(c.effect LIKE '%[CONT]:Sentinel%', false) AS is_perfect_guard,
-                    COALESCE(
-                      (SELECT array_agg(cr.race ORDER BY cr.ord)
-                         FROM card_race cr WHERE cr.card_id = c.id),
-                      '{}'
-                    ) AS races,
-                    dc.zone::text AS zone, dc.ride_slot::text AS ride_slot, dc.quantity
-               FROM deck_card dc
-               JOIN card c ON c.id = dc.card_id
-              WHERE dc.deck_version_id = $1
-              ORDER BY CASE dc.zone WHEN 'ride' THEN 0 WHEN 'g' THEN 1 ELSE 2 END,
-                       CASE dc.ride_slot
-                         WHEN 'grade0' THEN 0 WHEN 'grade1' THEN 1
-                         WHEN 'grade2' THEN 2 WHEN 'grade3' THEN 3 WHEN 'crest' THEN 4
-                         ELSE 5
-                       END,
-                       c.grade NULLS LAST, c.name`,
-            [selected.id]
-          )
-        : Promise.resolve({ rows: [] as CardRow[] }),
-      client.query<{
-        id: string;
-        kind: Restriction["kind"];
-        max_copies: number | null;
-        notes: string | null;
-        member_no: number;
-        card_id: string;
-      }>(
-        `SELECT r.id, r.kind::text AS kind, r.max_copies, r.notes,
-                m.member_no, m.card_id
-           FROM card_restriction r
-           JOIN card_restriction_member m ON m.restriction_id = r.id
-          WHERE r.effective_from IS NULL OR r.effective_from <= CURRENT_DATE
-          ORDER BY r.id, m.member_no, m.card_id`
-      ),
-      selected
-        ? client.query<{ locked: boolean }>(
-            `SELECT (
-               EXISTS (SELECT 1 FROM deck_version WHERE id = $1 AND locked_at IS NOT NULL)
-               OR EXISTS (SELECT 1 FROM match WHERE deck_version_id = $1)
-               OR EXISTS (SELECT 1 FROM simulation WHERE deck_version_id = $1)
-             ) AS locked`,
-            [selected.id]
-          )
-        : Promise.resolve({ rows: [{ locked: false }] }),
-      client.query<SearchCardRow>(
-        `SELECT c.id, c.name, COALESCE(c.card_number, c.set_code || '-' || c.number) AS card_number,
-                c.type, c.nation, c.grade, c.trigger_type, c.image_url,
-                COALESCE(c.effect LIKE '%[CONT]:Sentinel%', false) AS is_perfect_guard,
-                COALESCE(
-                  (SELECT array_agg(cr.race ORDER BY cr.ord)
-                     FROM card_race cr WHERE cr.card_id = c.id),
-                  '{}'
-                ) AS races
-           FROM card c
-           LEFT JOIN card_set cs ON cs.code = c.set_code
-          WHERE ($1::text IS NULL OR c.nation IS NULL OR c.nation = $1)
-          ORDER BY
-            CASE
-              WHEN cs.code IN ('PR', 'D-PR')
-                OR cs.code LIKE 'BSF%'
-                OR cs.code LIKE 'BCS%'
-                OR cs.code LIKE 'BRO%'
-                OR cs.code LIKE 'BWC%'
-                OR cs.code LIKE 'BSL%'
-                OR cs.code LIKE 'BSFo%'
-              THEN 1
-              ELSE 0
-            END ASC,
-            cs.release_date DESC NULLS LAST,
-            cs.code ASC,
-            c.card_number ASC,
-            c.id ASC
-          LIMIT 48`,
-        [deck.nation]
-      ),
-    ]);
+    const [cardsResult, restrictionsResult, historyResult, searchResult, friendsResult, sharesResult] =
+      await Promise.all([
+        selected
+          ? client.query<CardRow>(
+              `SELECT c.id, c.name, COALESCE(c.card_number, c.set_code || '-' || c.number) AS card_number,
+                      c.type, c.nation, c.grade, c.trigger_type, c.image_url,
+                      COALESCE(c.effect LIKE '%[CONT]:Sentinel%', false) AS is_perfect_guard,
+                      COALESCE(
+                        (SELECT array_agg(cr.race ORDER BY cr.ord)
+                           FROM card_race cr WHERE cr.card_id = c.id),
+                        '{}'
+                      ) AS races,
+                      dc.zone::text AS zone, dc.ride_slot::text AS ride_slot, dc.quantity
+                 FROM deck_card dc
+                 JOIN card c ON c.id = dc.card_id
+                WHERE dc.deck_version_id = $1
+                ORDER BY CASE dc.zone WHEN 'ride' THEN 0 WHEN 'g' THEN 1 ELSE 2 END,
+                         CASE dc.ride_slot
+                           WHEN 'grade0' THEN 0 WHEN 'grade1' THEN 1
+                           WHEN 'grade2' THEN 2 WHEN 'grade3' THEN 3 WHEN 'crest' THEN 4
+                           ELSE 5
+                         END,
+                         c.grade NULLS LAST, c.name`,
+              [selected.id]
+            )
+          : Promise.resolve({ rows: [] as CardRow[] }),
+        client.query<{
+          id: string;
+          kind: Restriction["kind"];
+          max_copies: number | null;
+          notes: string | null;
+          member_no: number;
+          card_id: string;
+        }>(
+          `SELECT r.id, r.kind::text AS kind, r.max_copies, r.notes,
+                  m.member_no, m.card_id
+             FROM card_restriction r
+             JOIN card_restriction_member m ON m.restriction_id = r.id
+            WHERE r.effective_from IS NULL OR r.effective_from <= CURRENT_DATE
+            ORDER BY r.id, m.member_no, m.card_id`
+        ),
+        selected
+          ? client.query<{ locked: boolean }>(
+              `SELECT (
+                 EXISTS (SELECT 1 FROM deck_version WHERE id = $1 AND locked_at IS NOT NULL)
+                 OR EXISTS (SELECT 1 FROM match WHERE deck_version_id = $1)
+                 OR EXISTS (SELECT 1 FROM simulation WHERE deck_version_id = $1)
+               ) AS locked`,
+              [selected.id]
+            )
+          : Promise.resolve({ rows: [{ locked: false }] }),
+        client.query<SearchCardRow>(
+          `SELECT c.id, c.name, COALESCE(c.card_number, c.set_code || '-' || c.number) AS card_number,
+                  c.type, c.nation, c.grade, c.trigger_type, c.image_url,
+                  COALESCE(c.effect LIKE '%[CONT]:Sentinel%', false) AS is_perfect_guard,
+                  COALESCE(
+                    (SELECT array_agg(cr.race ORDER BY cr.ord)
+                       FROM card_race cr WHERE cr.card_id = c.id),
+                    '{}'
+                  ) AS races
+             FROM card c
+             LEFT JOIN card_set cs ON cs.code = c.set_code
+            WHERE ($1::text IS NULL OR c.nation IS NULL OR c.nation = $1)
+            ORDER BY
+              CASE
+                WHEN cs.code IN ('PR', 'D-PR')
+                  OR cs.code LIKE 'BSF%'
+                  OR cs.code LIKE 'BCS%'
+                  OR cs.code LIKE 'BRO%'
+                  OR cs.code LIKE 'BWC%'
+                  OR cs.code LIKE 'BSL%'
+                  OR cs.code LIKE 'BSFo%'
+                THEN 1
+                ELSE 0
+              END ASC,
+              cs.release_date DESC NULLS LAST,
+              cs.code ASC,
+              c.card_number ASC,
+              c.id ASC
+            LIMIT 48`,
+          [deck.nation]
+        ),
+        // Amici e condivisioni servono solo al proprietario (blocco Condivisione dei Dettagli Deck).
+        isOwner
+          ? client.query<PersonRow>(
+              `SELECT p.user_id, p.username, p.display_name
+                 FROM friendship f
+                 JOIN user_profile p
+                   ON p.user_id = CASE WHEN f.requester_id = $1
+                                       THEN f.addressee_id ELSE f.requester_id END
+                WHERE f.status = 'accepted' AND $1 IN (f.requester_id, f.addressee_id)
+                ORDER BY lower(p.username)`,
+              [user.id]
+            )
+          : Promise.resolve({ rows: [] as PersonRow[] }),
+        isOwner
+          ? client.query<ShareRow>(
+              `SELECT s.id, s.permission::text AS permission,
+                      p.user_id, p.username, p.display_name
+                 FROM deck_share s
+                 JOIN user_profile p ON p.user_id = s.shared_with_id
+                WHERE s.deck_id = $1
+                ORDER BY lower(p.username)`,
+              [id]
+            )
+          : Promise.resolve({ rows: [] as ShareRow[] }),
+      ]);
 
     const restrictions = new Map<string, Restriction>();
     for (const row of restrictionsResult.rows) {
@@ -202,6 +239,12 @@ export default async function DeckPage({
       races: card.races,
     });
 
+    const toPerson = (row: PersonRow): Person => ({
+      userId: row.user_id,
+      username: row.username,
+      displayName: row.display_name,
+    });
+
     return {
       deck,
       versions,
@@ -216,6 +259,14 @@ export default async function DeckPage({
       locked: historyResult.rows[0]?.locked ?? false,
       initialCards: searchResult.rows.map(toRuleCard),
       nations: nationsResult.rows.map((row) => row.name),
+      friends: friendsResult.rows.map(toPerson),
+      shares: sharesResult.rows.map(
+        (row): DeckShareEntry => ({
+          id: row.id,
+          permission: row.permission as SharePermission,
+          recipient: toPerson(row),
+        })
+      ),
     };
   });
 
@@ -242,6 +293,8 @@ export default async function DeckPage({
       editable={editable}
       owner={owner}
       locked={locked}
+      friends={data.friends}
+      shares={data.shares}
     />
   );
 }

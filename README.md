@@ -31,6 +31,7 @@ Applicazione web per giocatori competitivi di **Cardfight!! Vanguard (D Standard
    - `005_matchup_lab.sql`: data e ora dei match (`played_at`, in UTC), archiviazione dei matchup, punti di forza e deboli, blocco persistente delle versioni (`deck_version.locked_at`)
    - `006_lock_hardening.sql`: una versione bloccata non può essere eliminata direttamente
    - `007_deck_modified_date.sql`: il blocco automatico di una versione non aggiorna la data di ultima modifica del deck
+   - `008_remove_friend.sql`: funzione `remove_friend`, che elimina un'amicizia e revoca le condivisioni di deck tra i due utenti in entrambe le direzioni
 3. Imposta la password del ruolo applicativo: `alter role vdl_app password '...';`
 
 L'import è ripetibile: le carte già presenti (stesso set e numero) vengono aggiornate, le nuove inserite.
@@ -72,6 +73,14 @@ Script disponibili: `npm run dev`, `npm run build`, `npm run start`, `npm run li
 - Catalogo con scroll infinito e filtri, composizione con raggruppamento e quantità, pannello di verifica delle regole.
 - Validazione Standard (valido, da completare, errore): 50 carte, Ride Deck, trigger totali e per tipo, copie per nome, nation e restrizioni ufficiali.
 - Versionamento: nuova versione, versione attiva, note di revisione, confronto tra versioni. Una versione con match o simulazioni registrate non è più modificabile.
+- Confronto tra versioni: differenze di carte, Ride Deck, G Deck, grade e trigger, più la performance dei match delle due versioni (vedi sotto).
+- Dettagli Deck (solo proprietario): nome, nation, archetipo, copertina, descrizione e blocco Condivisione per condividere il deck con un amico, scegliere il permesso e revocare l'accesso.
+
+**Confronto delle performance tra versioni** (popover Versioni del builder, sezione Confronto)
+- Tabella di riepilogo con le due versioni affiancate: match, vittorie e sconfitte, win rate match, dadi vinti e persi, win rate dadi, win rate da primo e da secondo, con la differenza in punti percentuali. Il win rate dei dadi resta separato da quello dei match.
+- Tabella per archetipo avversario (matchup) con le due versioni a confronto e il numero di match accanto a ogni percentuale; colori come nella Matrice.
+- Ogni versione usa solo i propri match, mai aggregati con quelli di altre versioni. Soglia di 5 match verificata separatamente per ciascuna versione (e per ciascun matchup nella tabella per archetipo): sotto soglia compare "Dati insufficienti" e la differenza non viene calcolata. Le righe da primo e da secondo mostrano il conteggio (es. `60% (3/5)`) e non hanno una soglia propria.
+- Visibile solo al proprietario del deck: gli altri utenti vedono un messaggio informativo, perché match e matchup non sono condivisi.
 
 **Deck Analytics** (`/analytics` e tab Analytics nel builder)
 - Grafici (Recharts) per grade, trigger, tipo di carta e Unit/Order, più totale Main Deck, Ride Deck, trigger e Perfect Guard.
@@ -96,13 +105,18 @@ Script disponibili: `npm run dev`, `npm run build`, `npm run start`, `npm run li
 - Ultimi 8 match e ultimi 5 deck modificati.
 - Accessi rapidi: creazione di un nuovo deck e Test Hand.
 
+**Amici e Deck condivisi** (`/friends`)
+- **Amici**: ricerca utenti per username o nome visualizzato (almeno 3 caratteri, escluso l'utente corrente) con lo stato del rapporto (già amici, richiesta inviata, richiesta ricevuta con accetta e rifiuta, nessun rapporto con "Invia richiesta"); elenco delle richieste ricevute; elenco degli amici con rimozione in due passaggi.
+- **Condivisi da me**: form per condividere un deck con un amico in sola lettura o con permesso di modifica; elenco per deck con cambio di permesso e revoca dell'accesso.
+- **Ricevuti**: deck condivisi da altri utenti, con proprietario, permesso e versione attiva, con link al builder.
+- Con permesso di modifica un amico salva le sue modifiche come nuova versione del deck; con sola lettura il builder non mostra i controlli di modifica.
+- Tutte le azioni sono validate anche lato server (proprietà del deck, amicizia accettata) oltre alla RLS.
+
 ### Da fare
 
-1. **Amici e condivisione** (Fase 4): ricerca utenti, richieste di amicizia, condivisione dei deck con permesso di lettura o modifica e revoca. Lo schema e le policy RLS esistono già, manca l'interfaccia.
-2. **Confronto versioni**: aggiungere le differenze di performance dei match, ora che i match si registrano.
-3. **Impostazioni** e gestione del profilo.
-4. **Statistiche avanzate** e miglioramenti di import/export: da definire; l'import delle carte è oggi riservato all'amministratore via SQL.
-5. **Test Hand salvati**: non esiste un elenco delle singole mani né un modo per eliminarle dall'interfaccia. Un salvataggio accidentale blocca la versione nel builder. Da decidere se serve.
+1. **Impostazioni** e gestione del profilo.
+2. **Statistiche avanzate** e miglioramenti di import/export: da definire; l'import delle carte è oggi riservato all'amministratore via SQL.
+3. **Test Hand salvati**: non esiste un elenco delle singole mani né un modo per eliminarle dall'interfaccia. Un salvataggio accidentale blocca la versione nel builder. Da decidere se serve.
 
 ## Scelte di progetto
 
@@ -124,3 +138,7 @@ Script disponibili: `npm run dev`, `npm run build`, `npm run start`, `npm run li
 - Nella Dashboard il win rate cumulativo segue l'ordine cronologico dei match; a parità di data e ora decide l'identificativo.
 - La data di ultima modifica del deck (`deck.updated_at`) cambia solo con modifiche reali: carte, Ride Deck, G Deck, nome, descrizione, impostazioni, nuova versione, cambio della versione attiva e preferiti. Registrare un match, salvare un Test Hand o il blocco automatico di una versione non la modificano.
 - Per ora non esistono funzioni legate a eventi o tornei.
+- Amicizie: il rifiuto di una richiesta elimina la riga, quindi il richiedente può inviarne una nuova in futuro. Non si possono inviare richieste duplicate né una nuova richiesta se ne esiste già una pendente nella direzione opposta.
+- Rimuovendo un amico, tutte le condivisioni di deck tra i due utenti vengono revocate, in entrambe le direzioni e indipendentemente da chi sia il proprietario (funzione `remove_friend`, migrazione 008).
+- Condividere di nuovo un deck con lo stesso amico ne aggiorna il permesso. Solo il proprietario può condividere, cambiare il permesso e revocare l'accesso.
+- Il confronto delle performance tra versioni è visibile solo al proprietario del deck; gli altri utenti vedono un messaggio informativo.

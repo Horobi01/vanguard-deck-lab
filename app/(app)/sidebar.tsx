@@ -14,6 +14,7 @@ const links = [
   { href: "/analytics", label: "Deck Analytics" },
   { href: "/test-hand", label: "Test Hand" },
   { href: "/matchups", label: "Matchups" },
+  { href: "/friends", label: "Amici" },
 ];
 
 export default function Sidebar({ userName }: { userName: string | null }) {

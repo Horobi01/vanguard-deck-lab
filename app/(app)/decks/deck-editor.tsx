@@ -25,6 +25,8 @@ import {
 import { computeDeckAnalytics } from "@/lib/deck-analytics";
 import { MIN_MATCHES, formatRate, matrixTone, type MatchSummary } from "@/lib/matchup-stats";
 import DeckAnalyticsView from "./deck-analytics-view";
+import DeckSharePanel, { type DeckShareEntry } from "./deck-share-panel";
+import type { Person } from "../friends/parts";
 
 type Deck = {
   id: string;
@@ -78,6 +80,8 @@ export default function DeckEditor({
   editable,
   owner,
   locked,
+  friends,
+  shares,
 }: {
   deck: Deck;
   versions: Version[];
@@ -89,6 +93,8 @@ export default function DeckEditor({
   editable: boolean;
   owner: boolean;
   locked: boolean;
+  friends: Person[];
+  shares: DeckShareEntry[];
 }) {
   const router = useRouter();
   const [name, setName] = useState(deck.name);
@@ -1070,6 +1076,7 @@ export default function DeckEditor({
               <textarea id="builder-description" className="vdl-input vdl-textarea" value={description} maxLength={2000} rows={4} onChange={(event) => { setDescription(event.target.value); markDirty(); }} disabled={isLocked} />
             </div>
             <p className="vdl-count">Le modifiche ai dettagli vengono salvate con “Salva Deck”.</p>
+            <DeckSharePanel deckId={deck.id} friends={friends} shares={shares} />
           </div>
         </dialog>
       )}

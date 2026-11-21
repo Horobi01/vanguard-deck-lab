@@ -10,5 +10,10 @@ export const auth = betterAuth({
     enabled: true,
     disableSignUp: true,
   },
+  user: {
+    deleteUser: {
+      enabled: true,
+    },
+  },
   plugins: [admin()],
 });

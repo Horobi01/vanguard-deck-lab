@@ -15,6 +15,7 @@ const links = [
   { href: "/test-hand", label: "Test Hand" },
   { href: "/matchups", label: "Matchups" },
   { href: "/friends", label: "Amici" },
+  { href: "/settings", label: "Impostazioni" },
 ];
 
 export default function Sidebar({ userName }: { userName: string | null }) {

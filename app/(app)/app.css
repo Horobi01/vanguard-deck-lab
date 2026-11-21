@@ -3045,3 +3045,115 @@ button.vdl-th-card:focus-visible .vdl-th-image {
 .vdl-share .vdl-count {
   margin: 0;
 }
+
+.vdl-set {
+  max-width: 760px;
+}
+
+.vdl-set-section {
+  padding: 18px 0 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.vdl-set-section:first-child {
+  padding-top: 4px;
+}
+
+.vdl-set-section:last-child {
+  border-bottom: 0;
+}
+
+.vdl-set-form {
+  display: grid;
+  gap: 12px;
+  max-width: 420px;
+}
+
+.vdl-set-sessions {
+  display: grid;
+  gap: 14px;
+}
+
+.vdl-set-hint {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.vdl-set-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vdl-set-form .vdl-feedback {
+  margin: 0;
+}
+
+.vdl-set-inline {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vdl-set-inline .vdl-feedback {
+  margin: 0;
+}
+
+.vdl-set-table-wrap {
+  overflow-x: auto;
+  border-top: 1px solid var(--line);
+}
+
+.vdl-set-table-wrap .vdl-an-table th,
+.vdl-set-table-wrap .vdl-an-table td {
+  padding-left: 10px;
+  white-space: nowrap;
+}
+
+.vdl-set-table-wrap .vdl-an-table th:first-child,
+.vdl-set-table-wrap .vdl-an-table td:first-child {
+  padding-left: 0;
+}
+
+.vdl-set-agent {
+  display: block;
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vdl-set-badge {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 1px 6px;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  font-size: 10px;
+}
+
+.vdl-set-warning {
+  margin: 0;
+  padding: 8px 10px;
+  color: #d78a80;
+  border-left: 2px solid #d78a80;
+  background: var(--panel);
+  font-size: 12px;
+}
+
+.vdl-set-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.vdl-quiet-button.vdl-set-danger-btn {
+  color: #d78a80;
+  border-color: #d78a80;
+}
+
+.vdl-quiet-button.vdl-set-danger-btn:hover:not(:disabled) {
+  border-color: #d78a80;
+  background: var(--surface);
+}

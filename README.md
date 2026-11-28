@@ -1,214 +1,240 @@
 # Vanguard Deck Lab
 
-**Vanguard Deck Lab** è un'applicazione web dedicata ai giocatori di **Cardfight!! Vanguard (D Standard)**, progettata per gestire i propri deck, analizzarne la composizione e monitorarne le prestazioni nel tempo.
+<div align="center">
 
-La piattaforma offre strumenti per la costruzione dei deck, la simulazione delle mani iniziali, l'analisi delle statistiche e il tracciamento dei matchup, con particolare attenzione alla gestione delle versioni e alla condivisione tra giocatori.
+**Uno spazio completo per costruire, testare e analizzare deck di Cardfight!! Vanguard D Standard.**
 
-L'interfaccia è interamente in italiano e mantiene la terminologia inglese standard del gioco.
+[Funzionalità](#funzionalità) · [Stack](#stack-tecnologico) · [Avvio rapido](#avvio-rapido) · [Configurazione](#configurazione) · [Struttura](#struttura-del-progetto)
 
-## Stack tecnologico
+</div>
 
-- **Frontend:** Next.js 16 (App Router), React 19 e TypeScript
-- **Backend:** Next.js Server Actions
-- **Database:** PostgreSQL
-- **ORM / Database access:** SQL
-- **Autenticazione:** Better Auth
-- **Styling:** Tailwind CSS 4 e CSS dedicato
-- **Grafici:** Recharts
+---
+
+Vanguard Deck Lab è un'applicazione web pensata per accompagnare i giocatori dalla selezione delle carte alla registrazione delle prestazioni in partita.
+
+La piattaforma include un catalogo aggiornabile, deck builder con versionamento, simulatore di mani iniziali, analisi statistiche, tracking dei matchup e condivisione dei deck tra amici. Interfaccia e contenuti sono in italiano, mentre i termini ufficiali del gioco restano fedeli alla terminologia internazionale.
 
 ## Funzionalità
 
 ### Card Database
 
-Catalogo delle carte con ricerca e filtri per:
-- Nome e codice carta.
-- Nation, Grade e tipo.
-- Trigger.
-- Set e rarità.
-- Scheda di dettaglio con immagine della carta.
-
-Il database comprende oltre 13.000 carte e supporta le restrizioni ufficiali del formato.
+- Ricerca per nome, codice carta e testo dei filtri.
+- Filtri per nation, grade, tipo, trigger, set e rarità.
+- Scheda dedicata con immagine e dati della carta.
+- Esportazione dell'intero catalogo o delle sole carte filtrate in CSV o JSON.
+- Sincronizzazione amministrativa tramite API ufficiale o file CSV/JSON.
+- Anteprima completa prima dell'applicazione: carte nuove, già presenti, invalide e da verificare.
+- Le carte del catalogo già presenti non vengono sovrascritte.
 
 ### Deck Builder
 
-Strumento per creare e gestire i propri deck.
-
-- Composizione di Main Deck, Ride Deck e G Deck.
+- Gestione separata di Main Deck, Ride Deck e G Zone.
 - Ricerca delle carte con filtri e caricamento progressivo.
-- Gestione delle quantità e raggruppamento delle carte.
-- Validazione delle regole del formato Standard.
-- Gestione delle versioni del deck.
-- Confronto tra versioni, con evidenza delle carte aggiunte, rimosse e modificate.
-- Confronto delle prestazioni registrate dalle diverse versioni.
-
-### Deck Analytics
-
-Analisi della composizione dei deck attraverso grafici e statistiche.
-
-- Distribuzione delle carte per Grade, Trigger e tipologia.
-- Analisi delle Unit e degli Order.
-- Riepilogo di Main Deck, Ride Deck, Trigger e Perfect Guard.
-- Aggiornamento dinamico delle statistiche durante la modifica del deck.
-- Statistiche aggregate dei Test Hand salvati.
+- Controllo delle quantità e validazione delle regole D Standard.
+- Creazione di nuove versioni senza perdere lo storico.
+- Confronto tra versioni: carte aggiunte, rimosse e modifiche alle quantità.
+- Statistiche del deck aggiornate durante la modifica.
+- Condivisione con amici in sola lettura o con permesso di modifica.
 
 ### Test Hand
 
-Simulatore per provare le mani iniziali dei propri deck.
-
-- Estrazione casuale delle cinque carte iniziali.
-- Mulligan manuale secondo le regole di Vanguard.
-- Pescate successive e gestione delle carte rimanenti.
-- Visualizzazione delle immagini delle carte.
-- Salvataggio delle simulazioni per analisi successive.
+- Estrazione delle cinque carte iniziali.
+- Mulligan manuale e pescate successive.
+- Gestione delle carte rimaste nel mazzo.
+- Visualizzazione delle immagini per ogni carta estratta.
+- Salvataggio delle simulazioni e accesso alle statistiche aggregate.
 
 ### Matchups e Match Tracking
 
-Sistema per registrare e analizzare le partite disputate.
-
-- Registrazione di match BO1.
-- Tracciamento di vittorie, sconfitte e risultati dei dadi.
-- Associazione dei match a una versione specifica del deck.
+- Registrazione dei match e dei relativi risultati.
+- Associazione a deck e versione utilizzata.
 - Gestione degli archetipi avversari.
-- Note personali per ogni partita.
-- Strategia, osservazioni e punti di forza e debolezza per matchup.
+- Note personali, strategia e osservazioni per matchup.
 - Archiviazione e ripristino dei matchup.
+- Confronto per matchup con matrici, distribuzioni e win rate.
+- Andamento dei risultati cumulativi con filtri temporali.
 
-**Matchup Matrix**
-- Win rate per archetipo avversario.
-- Statistiche separate per risultato del match e risultato dei dadi.
-- Filtri per versione e matchup archiviati.
-- Ordinamento per prestazioni e numero di partite.
-- Indicazione dei dati insufficienti per i matchup con pochi risultati.
+### Dashboard e Analytics
 
-**Andamento**
-- Grafico del win rate cumulativo.
-- Filtri temporali: intero storico, ultimi 30 giorni, ultimi 90 giorni o ultimi 20 match.
-- Statistiche complessive e per singolo matchup.
-
-### Dashboard
-
-Panoramica delle proprie attività di gioco.
-
-- Numero di deck e match registrati.
-- Win rate complessivo.
-- Vittorie e sconfitte.
-- Andamento delle prestazioni nel tempo.
+- Riepilogo di deck, match e win rate complessivo.
 - Deck più giocato e deck con il miglior win rate.
-- Ultimi match e deck modificati.
-- Accesso rapido alla creazione di deck e al Test Hand.
+- Ultimi match e ultimi deck modificati.
+- Distribuzione per grade, trigger e tipologia.
+- Analisi delle Unit, degli Order e del riepilogo del mazzo.
+- Statistiche delle simulazioni Test Hand salvate.
 
-### Friends & Shared Decks
+### Amici e Impostazioni
 
-Funzionalità social per interagire con altri giocatori.
-
-- Ricerca degli utenti e gestione delle amicizie.
+- Ricerca utenti e gestione delle richieste di amicizia.
 - Invio, accettazione e rifiuto delle richieste.
-- Condivisione dei deck con altri utenti.
-- Permessi di sola lettura o modifica.
-- Gestione e revoca delle condivisioni.
-- Accesso ai deck condivisi dagli amici.
+- Gestione dei permessi di condivisione dei deck.
+- Modifica del profilo, cambio password e elenco delle sessioni attive.
+- Eliminazione dell'account, con protezione dell'ultimo amministratore attivo.
 
-Le modifiche effettuate da un utente su un deck condiviso vengono salvate come nuove versioni, mantenendo lo storico del proprietario.
+### Amministrazione
 
-## Sicurezza e gestione dei dati
+- Creazione degli account utente dalla dashboard amministrativa.
+- Registrazione disabilitata: gli account vengono creati dall'amministratore.
+- Gestione centralizzata del catalogo delle carte.
+- Sincronizzazione tracciata con stato, anteprima, storico e cancellazione del run attivo.
 
-L'applicazione utilizza PostgreSQL con Row Level Security (RLS) per garantire l'isolamento dei dati tra gli utenti.
+## Stack tecnologico
 
-- Autenticazione tramite email e password.
-- Registrazione pubblica disabilitata.
-- Creazione e gestione degli account riservata all'amministratore.
-- Deck privati per impostazione predefinita.
-- Condivisione accessibile esclusivamente tra utenti che hanno accettato una richiesta di amicizia.
-- Validazione delle autorizzazioni anche lato server.
+| Area | Tecnologia |
+|---|---|
+| Framework | Next.js 16 App Router |
+| UI | React 19, TypeScript |
+| Styling | Tailwind CSS 4, CSS dedicato |
+| Grafici | Recharts |
+| Autenticazione | Better Auth |
+| Database | PostgreSQL |
+| Driver database | `pg` |
+| Validazione | Zod |
+| Import CSV/JSON | `csv-parse` / `csv-stringify` |
 
-I dati personali delle partite, i matchup e le relative note rimangono privati e non vengono inclusi nelle condivisioni dei deck.
+## Architettura
 
-## Installazione
+- Server Components e Server Actions per accesso ai dati e mutazioni.
+- Better Auth per sessioni, account e gestione dei ruoli.
+- Pool PostgreSQL condiviso dall'applicazione.
+- Row Level Security applicata alle tabelle private tramite `app.user_id`.
+- Accesso al catalogo pubblico separato dalle operazioni protette dagli utenti.
+- Catalogo sincronizzabile da API ufficiale o caricamento file.
+- Le modifiche ai deck condivisi vengono gestite come nuove versioni dello storico.
+
+## Avvio rapido
 
 ### Requisiti
 
-- Node.js e npm.
-- PostgreSQL 13 o superiore.
-- Un database PostgreSQL dedicato all'applicazione.
+- Node.js 20 o superiore
+- npm
+- PostgreSQL 13 o superiore
 
-### 1. Database
-
-Crea un database PostgreSQL ed esegui le migrazioni SQL presenti nel progetto, nell'ordine numerico indicato.
-
-Le migrazioni comprendono:
-- Creazione dello schema e delle tabelle.
-- Configurazione dei permessi e della sicurezza.
-- Importazione del catalogo delle carte.
-- Gestione delle restrizioni ufficiali.
-- Funzionalità per versioni, match, matchup e condivisioni.
-
-Per importare le carte è necessario utilizzare il file `cards.csv` e seguire le istruzioni degli script SQL dedicati.
-
-### 2. Applicazione
-
-Clona il repository e installa le dipendenze:
+### Installazione
 
 ```bash
+git clone https://github.com/Horobi01/vanguard-deck-lab.git
+cd vanguard-deck-lab
 npm install
 ```
 
-Configura le variabili d'ambiente nel file `.env.local`:
-
-| Variabile | Descrizione |
-|---|---|
-| `DATABASE_URL` | Connessione PostgreSQL utilizzata dall'applicazione |
-| `ADMIN_DATABASE_URL` | Connessione amministrativa utilizzata dallo script di inizializzazione |
-| Variabili Better Auth | Configurazione dell'autenticazione |
-
-Avvia l'ambiente di sviluppo:
+Crea il file `.env.local` seguendo l'esempio nella sezione [Configurazione](#configurazione), quindi avvia l'applicazione:
 
 ```bash
 npm run dev
 ```
 
-Per creare una build di produzione:
+Apri `http://localhost:3000`.
 
-```bash
-npm run build
-npm run start
-```
-
-### Script disponibili
+### Comandi
 
 | Comando | Descrizione |
 |---|---|
-| `npm run dev` | Avvia l'ambiente di sviluppo |
-| `npm run build` | Genera la build di produzione |
-| `npm run start` | Avvia l'applicazione in produzione |
-| `npm run lint` | Esegue il controllo del codice |
+| `npm run dev` | Avvia Next.js in sviluppo |
+| `npm run build` | Crea la build di produzione |
+| `npm run start` | Avvia la build prodotta |
+| `npm run lint` | Esegue ESLint |
+
+## Configurazione
+
+Le variabili seguenti sono necessarie o supportate dall'applicazione.
+
+| Variabile | Obbligatoria | Descrizione |
+|---|---:|---|
+| `DATABASE_URL` | Si | Stringa di connessione PostgreSQL usata da Next.js, Better Auth e RLS |
+| `BETTER_AUTH_SECRET` | Si | Segreto di firma usato da Better Auth |
+| `BETTER_AUTH_URL` | Si | URL pubblico dell'applicazione, per esempio `http://localhost:3000` |
+| `ADMIN_DATABASE_URL` | Solo bootstrap | Connessione amministrativa usata dallo script di creazione del primo admin |
+| `CATALOG_USER_AGENT` | No | User-Agent personalizzato per le richieste al catalogo ufficiale |
+
+Esempio locale:
+
+```dotenv
+DATABASE_URL=postgresql://vdl_app:password@localhost:5432/vanguard_deck_lab
+BETTER_AUTH_SECRET=un-segreto-lungo-e-casuale
+BETTER_AUTH_URL=http://localhost:3000
+ADMIN_DATABASE_URL=postgresql://postgres:password@localhost:5432/vanguard_deck_lab
+# CATALOG_USER_AGENT=VanguardDeckLabCardCatalogImporter/1.0
+```
+
+Non utilizzare valori dell'ambiente locale o credenziali reali nei commit. `.env.local` è già escluso dal controllo Git.
+
+## Database e primo utente
+
+Il progetto usa un database PostgreSQL con tabelle applicative, funzioni SQL e policy RLS. Prima di avviare l'applicazione, il database deve già essere inizializzato con lo schema previsto dal progetto.
+
+### Primo amministratore
+
+La registrazione pubblica è disabilitata. È disponibile lo script `scripts/seed-admin.ts` per creare il primo account amministratore con un utente PostgreSQL privilegiato:
+
+```bash
+ADMIN_DATABASE_URL=postgresql://postgres:password@localhost:5432/vanguard_deck_lab \
+npx tsx scripts/seed-admin.ts \
+  admin@example.com \
+  "Nome Admin" \
+  nomeutente \
+  "password-sicura"
+```
+
+Lo script richiede `tsx` disponibile nell'ambiente. Dopo la creazione è possibile accedere da `/login` e usare `/admin` per creare ulteriori utenti.
+
+## Sincronizzazione del catalogo
+
+Gli amministratori possono aprire `/admin/card-sync` e scegliere una delle due sorgenti:
+
+- **API ufficiale:** selezione fino a 20 espansioni D Standard.
+- **File:** importazione di CSV o JSON con un limite configurato di 30 MB per i payload.
+
+Ogni sincronizzazione viene valutata prima dell'applicazione. L'amministratore può controllare anteprima, validazione, duplicati e carte non valide, quindi confermare o annullare il run.
+
+## Sicurezza dei dati
+
+- Password gestite da Better Auth.
+- Registrazione pubblica disabilitata.
+- Creazione account riservata agli amministratori.
+- Deck privati per impostazione predefinita.
+- Condivisione consentita solo dopo l'accettazione dell'amicizia.
+- Dati utente isolati tramite sessioni PostgreSQL e RLS.
+- Operazioni sensibili protette anche lato server.
+- Partite, matchup e note personali non vengono inclusi nelle condivisioni dei deck.
+
+## Struttura del progetto
+
+```text
+app/
+  (app)/                 Sezioni dell'applicazione autenticata
+    dashboard/           Panoramica personale
+    cards/               Card Database ed esportazione
+    decks/               Deck Builder, versioni e condivisioni
+    analytics/           Analisi dei deck
+    test-hand/           Simulatore delle mani iniziali
+    matchups/            Match, matchup e matrici
+    friends/             Amicizie e deck condivisi
+    settings/            Profilo, password e sessioni
+    admin/               Utenti e Card Database Sync
+  api/auth/[...all]/     Route Better Auth
+lib/
+  auth.ts                Configurazione Better Auth
+  db.ts                  Pool PostgreSQL e helper RLS
+  catalog/               Importazione, validazione e applicazione del catalogo
+  deck-analytics.ts      Calcoli delle statistiche deck
+  deck-rules.ts          Regole di composizione
+  matchup-stats.ts       Elaborazione delle statistiche matchup
+  test-hand-stats.ts     Statistiche delle mani iniziali
+scripts/
+  seed-admin.ts          Bootstrap del primo account amministratore
+```
 
 ## Stato del progetto
 
-**Funzionalità principali implementate:**
-- Database delle carte e relative restrizioni.
-- Autenticazione e gestione degli utenti.
-- Card Database.
-- Deck Builder e versionamento.
-- Deck Analytics.
-- Test Hand.
-- Matchups e Match Tracking.
-- Dashboard.
-- Friends & Shared Decks.
-- Confronto delle prestazioni tra versioni.
+Le funzionalità principali sono implementate: catalogo, account, deck builder, versionamento, analytics, Test Hand, tracking dei match, matchup, amici, condivisione, esportazione e sincronizzazione del catalogo.
 
-**Funzionalità ancora da sviluppare:**
-- Impostazioni e gestione del profilo.
-- Statistiche avanzate.
-- Miglioramenti alle funzionalità di importazione ed esportazione.
-- Gestione delle simulazioni Test Hand salvate.
-
-## Note
-
-- Il progetto è attualmente focalizzato sul formato D Standard.
-- Il catalogo delle carte è gestito centralmente e non può essere modificato dagli utenti.
-- I deck possono essere gestiti attraverso versioni successive, mantenendo lo storico delle modifiche.
-- I match e le statistiche sono associati alle versioni utilizzate durante le partite.
+Il progetto è sviluppato principalmente per il formato D Standard. Le novità introdotte nel catalogo ufficiale vengono gestite dalla pipeline amministrativa con anteprima e verifiche prima dell'inserimento.
 
 ---
 
+<div align="center">
+
 **Vanguard Deck Lab** — Build your deck. Test your strategy. Track your performance.
+
+</div>

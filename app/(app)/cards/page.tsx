@@ -8,24 +8,14 @@ import {
   faChevronRight,
   type IconDefinition,
 } from "@fortawesome/free-solid-svg-icons";
+import { FILTER_KEYS, buildCardWhere, first, parseFilters } from "@/lib/card-filters";
 import { withoutUser } from "@/lib/db";
+import { getOptionalUser } from "@/lib/session";
 
 export const instant = false;
 
 const PAGE_SIZE = 48;
 
-const FILTER_KEYS = [
-  "q",
-  "nation",
-  "grade",
-  "type",
-  "trigger",
-  "set",
-  "rarity",
-  "race",
-] as const;
-
-type FilterKey = (typeof FILTER_KEYS)[number];
 type Option = { value: string };
 type CardRow = {
   id: string;
@@ -34,10 +24,6 @@ type CardRow = {
   image_url: string | null;
   total: string;
 };
-
-function first(value: string | string[] | undefined) {
-  return (Array.isArray(value) ? value[0] : value)?.trim() ?? "";
-}
 
 function PagerButton({
   href,
@@ -101,37 +87,12 @@ export default async function CardsPage({
 }) {
   const params = await searchParams;
 
-  const filters = {} as Record<FilterKey, string>;
-  for (const key of FILTER_KEYS) {
-    filters[key] = first(params[key]);
-  }
+  const filters = parseFilters(params);
   const page = Math.max(1, Number.parseInt(first(params.page), 10) || 1);
 
-  const where: string[] = [];
-  const values: unknown[] = [];
-  const add = (condition: string, value: string) => {
-    values.push(value);
-    where.push(condition.replaceAll("$#", `$${values.length}`));
-  };
+  const { conditions: where, values } = buildCardWhere(filters);
 
-  if (filters.q) {
-    const pattern = `%${filters.q.replace(/[\\%_]/g, "\\$&")}%`;
-    add("(c.name ILIKE $# OR c.card_number ILIKE $#)", pattern);
-  }
-  if (filters.nation) add("c.nation = $#", filters.nation);
-  if (filters.grade) add("c.grade = $#", filters.grade);
-  if (filters.type) add("c.type = $#", filters.type);
-  if (filters.trigger) {
-    add("regexp_replace(c.trigger_type, ' Trigger$', '') = $#", filters.trigger);
-  }
-  if (filters.set) add("c.set_code = $#", filters.set);
-  if (filters.rarity) add("c.rarity = $#", filters.rarity);
-  if (filters.race) {
-    add(
-      "EXISTS (SELECT 1 FROM card_race cr WHERE cr.card_id = c.id AND cr.race = $#)",
-      filters.race
-    );
-  }
+  const user = await getOptionalUser();
 
   const data = await withoutUser(async (client) => {
     const whereSql = where.length ? `WHERE ${where.join(" AND ")}` : "";
@@ -299,6 +260,12 @@ export default async function CardsPage({
     const text = query.toString();
     return text ? `/cards?${text}` : "/cards";
   };
+  const exportHref = (scope: "filtered" | "all", format: "csv" | "json") => {
+    const query = new URLSearchParams(scope === "filtered" ? baseQuery : undefined);
+    query.set("scope", scope);
+    query.set("format", format);
+    return `/cards/export?${query.toString()}`;
+  };
 
   return (
     <>
@@ -307,6 +274,37 @@ export default async function CardsPage({
         <span className="vdl-count vdl-mono">
           {numberFormat.format(total)} carte
         </span>
+        {user && (
+          <details className="vdl-popover vdl-cards-export">
+            <summary>Esporta</summary>
+            <div className="vdl-popover-panel">
+              <div className="vdl-pop-section">
+                <h3>Carte filtrate ({numberFormat.format(total)})</h3>
+                <p className="vdl-pop-text">Rispetta ricerca e filtri attivi.</p>
+                <div className="vdl-export-links">
+                  <a href={exportHref("filtered", "csv")} className="vdl-quiet-button">
+                    CSV
+                  </a>
+                  <a href={exportHref("filtered", "json")} className="vdl-quiet-button">
+                    JSON
+                  </a>
+                </div>
+              </div>
+              <div className="vdl-pop-section">
+                <h3>Catalogo completo</h3>
+                <p className="vdl-pop-text">Tutte le carte, senza filtri.</p>
+                <div className="vdl-export-links">
+                  <a href={exportHref("all", "csv")} className="vdl-quiet-button">
+                    CSV
+                  </a>
+                  <a href={exportHref("all", "json")} className="vdl-quiet-button">
+                    JSON
+                  </a>
+                </div>
+              </div>
+            </div>
+          </details>
+        )}
       </div>
 
       <Form

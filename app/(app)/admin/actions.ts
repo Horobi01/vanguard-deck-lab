@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { withUser } from "@/lib/db";
+import { requireAdmin } from "@/lib/session";
 
 export type CreateUserState = { error?: string; success?: string };
 
@@ -12,6 +13,8 @@ export async function createUserAction(
   _previousState: CreateUserState,
   formData: FormData
 ): Promise<CreateUserState> {
+  await requireAdmin();
+
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
   const username = String(formData.get("username") ?? "").trim();

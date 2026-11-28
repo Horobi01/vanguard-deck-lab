@@ -1,7 +1,7 @@
 import "./app.css";
 import { Suspense } from "react";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
-import { getOptionalUser } from "@/lib/session";
+import { getOptionalUser, isAdminUser } from "@/lib/session";
 import Sidebar from "./sidebar";
 
 const sans = IBM_Plex_Sans({
@@ -18,7 +18,12 @@ const mono = IBM_Plex_Mono({
 
 async function SidebarWithUser() {
   const user = await getOptionalUser();
-  return <Sidebar userName={user?.name ?? null} />;
+  return (
+    <Sidebar
+      userName={user?.name ?? null}
+      isAdmin={user ? isAdminUser(user) : false}
+    />
+  );
 }
 
 export default function AppLayout({

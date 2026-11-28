@@ -3157,3 +3157,284 @@ button.vdl-th-card:focus-visible .vdl-th-image {
   border-color: #d78a80;
   background: var(--surface);
 }
+
+.vdl-cards-export {
+  margin-left: auto;
+}
+
+.vdl-cards-export .vdl-popover-panel {
+  left: auto;
+  right: 0;
+  width: min(280px, calc(100vw - 32px));
+}
+
+.vdl-export-links {
+  display: flex;
+  gap: 8px;
+}
+
+.vdl-adm {
+  max-width: 760px;
+}
+
+.vdl-adm-section {
+  padding: 4px 0 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.vdl-adm-section:last-child {
+  border-bottom: 0;
+}
+
+.vdl-adm-form {
+  display: grid;
+  gap: 12px;
+  max-width: 420px;
+}
+
+.vdl-adm-form .vdl-feedback {
+  margin: 0;
+}
+
+.vdl-adm-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vdl-adm-text {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.vdl-sync {
+  max-width: 1100px;
+}
+
+.vdl-sync-section {
+  padding: 4px 0 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.vdl-sync-section + .vdl-sync-section {
+  padding-top: 16px;
+}
+
+.vdl-sync-section:last-child {
+  border-bottom: 0;
+}
+
+.vdl-sync-text {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.vdl-sync-starters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 420px));
+  gap: 20px 40px;
+}
+
+.vdl-sync-form,
+.vdl-sync-apply {
+  display: grid;
+  gap: 12px;
+}
+
+.vdl-sync-apply {
+  max-width: 760px;
+}
+
+.vdl-sync-form .vdl-feedback,
+.vdl-sync-apply .vdl-feedback {
+  margin: 0;
+}
+
+.vdl-sync-hint {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.vdl-sync-actions,
+.vdl-sync-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.vdl-sync-inline {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vdl-sync-inline .vdl-feedback {
+  margin: 0;
+}
+
+.vdl-sync-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.vdl-sync-check input {
+  margin-top: 2px;
+}
+
+.vdl-quiet-button.vdl-sync-danger-btn {
+  color: #d78a80;
+  border-color: #d78a80;
+}
+
+.vdl-quiet-button.vdl-sync-danger-btn:hover:not(:disabled) {
+  border-color: #d78a80;
+  background: var(--surface);
+}
+
+.vdl-sync-table-wrap {
+  overflow-x: auto;
+  border-top: 1px solid var(--line);
+}
+
+.vdl-sync-table-wrap .vdl-an-table th,
+.vdl-sync-table-wrap .vdl-an-table td {
+  padding-left: 10px;
+}
+
+.vdl-sync-table-wrap .vdl-an-table th:first-child,
+.vdl-sync-table-wrap .vdl-an-table td:first-child {
+  padding-left: 0;
+}
+
+.vdl-sync-table-wrap .vdl-an-code {
+  display: block;
+  margin-left: 0;
+}
+
+.vdl-sync-dl {
+  max-width: 560px;
+}
+
+.vdl-sync-status {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.vdl-sync-status-running,
+.vdl-sync-status-staged {
+  color: var(--accent);
+}
+
+.vdl-sync-status-applied {
+  color: #8db9a0;
+}
+
+.vdl-sync-status-no_changes,
+.vdl-sync-status-cancelled {
+  color: #868c95;
+}
+
+.vdl-sync-status-failed {
+  color: #d78a80;
+}
+
+.vdl-sync-messages {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vdl-sync-msg {
+  display: flex;
+  gap: 10px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+
+.vdl-sync-msg-ctx {
+  flex: 0 0 140px;
+  color: var(--muted);
+}
+
+.vdl-sync-msg-warning {
+  color: #d3b66f;
+}
+
+.vdl-sync-msg-error {
+  color: #d78a80;
+}
+
+.vdl-sync-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.vdl-sync-filters a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: -1px;
+  padding: 8px 2px;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  font-size: 13px;
+}
+
+.vdl-sync-filters a:hover {
+  color: var(--text);
+}
+
+.vdl-sync-filters a[aria-current="page"] {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.vdl-sync-filters .vdl-mono {
+  font-size: 12px;
+}
+
+.vdl-sync-thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  aspect-ratio: 59 / 86;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.vdl-sync-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.vdl-sync-problems {
+  display: block;
+  color: #d3b66f;
+  font-size: 11px;
+}
+
+.vdl-sync-override {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}

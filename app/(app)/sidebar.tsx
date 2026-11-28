@@ -18,10 +18,19 @@ const links = [
   { href: "/settings", label: "Impostazioni" },
 ];
 
-export default function Sidebar({ userName }: { userName: string | null }) {
+const adminLink = { href: "/admin", label: "Amministrazione" };
+
+export default function Sidebar({
+  userName,
+  isAdmin,
+}: {
+  userName: string | null;
+  isAdmin: boolean;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const items = isAdmin ? [...links, adminLink] : links;
 
   async function handleSignOut() {
     setOpen(false);
@@ -50,7 +59,7 @@ export default function Sidebar({ userName }: { userName: string | null }) {
 
       <div id="vdl-menu" className="vdl-menu" data-open={open}>
         <nav className="vdl-nav">
-          {links.map((link) => (
+          {items.map((link) => (
             <Link
               key={link.href}
               href={link.href}

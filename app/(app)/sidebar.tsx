@@ -11,6 +11,7 @@ const links = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/cards", label: "Card Database" },
   { href: "/decks", label: "I miei Deck" },
+  { href: "/proxy-maker", label: "Proxy Maker" },
   { href: "/analytics", label: "Deck Analytics" },
   { href: "/test-hand", label: "Test Hand" },
   { href: "/matchups", label: "Matchups" },
